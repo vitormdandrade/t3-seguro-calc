@@ -84,9 +84,9 @@ export async function POST(request: NextRequest) {
     }
 
     // Send email notification on new lead
-    const leadId = data.id;
+    const leadId = data?.id ?? null;
     const resend = getResend();
-    if (resend) {
+    if (resend && leadId) {
       const notifyEmail = process.env.LEAD_NOTIFY_EMAIL || process.env.RESEND_FROM_EMAIL?.replace(/^.*<([^>]+)>.*$/, '$1') || 'vitor@consistencylabs.com';
       const fromEmail = process.env.RESEND_FROM_EMAIL || 'Calcula Seguro <noreply@calculaseguro.com.br>';
       resend.emails.send({

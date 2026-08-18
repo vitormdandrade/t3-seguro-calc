@@ -1,4 +1,23 @@
-expo
+export interface GuideSection {
+  heading: string;
+  body: string; // markdown-ish paragraphs separated by \n\n
+}
+
+export interface Guide {
+  slug: string;
+  title: string;
+  description: string;
+  category: 'trust' | 'auto' | 'vida' | 'residencial' | 'viagem' | 'geral';
+  categoryLabel: string;
+  updatedOn: string;
+  readingTimeMin: number;
+  intro: string;
+  sections: GuideSection[];
+  keyTakeaways: string[];
+  relatedGuides: string[];
+}
+
+export const guides: Guide[] = [
   {
     slug: 'seguro-auto-jovens',
     title: 'Seguro Auto para Jovens: Como Economizar Até 50%',
@@ -80,26 +99,6 @@ Os preços caem cerca de 20% a cada ano de bônus acumulado. Com 3 anos sem sini
     ],
     relatedGuides: ['franquia-seguro-auto', 'seguro-auto-terceiros-vs-completo', 'bonus-seguro-auto', 'documentos-necessarios-seguro'],
   },
-rt interface GuideSection {
-  heading: string;
-  body: string; // markdown-ish paragraphs separated by \n\n
-}
-
-export interface Guide {
-  slug: string;
-  title: string;
-  description: string;
-  category: 'trust' | 'auto' | 'vida' | 'residencial' | 'viagem' | 'geral';
-  categoryLabel: string;
-  updatedOn: string;
-  readingTimeMin: number;
-  intro: string;
-  sections: GuideSection[];
-  keyTakeaways: string[];
-  relatedGuides: string[];
-}
-
-export const guides: Guide[] = [
   // ─── TRUST SIGNAL GUIDES (Phase 2 priority) ─────────────────────────────
   {
     slug: 'guia-susep',
@@ -842,3 +841,4 @@ export function getGuideBySlug(slug: string): Guide | undefined {
 export function getRelatedGuides(slugs: string[]): Guide[] {
   return slugs.map((s) => guides.find((g) => g.slug === s)).filter(Boolean) as Guide[];
 }
+
