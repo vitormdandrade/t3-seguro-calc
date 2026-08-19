@@ -22,6 +22,7 @@ export default function AdminLeadsPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [authToken, setAuthToken] = useState('');
 
   const ADMIN_PASSWORD = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || 'admin123';
 
@@ -29,6 +30,7 @@ export default function AdminLeadsPage() {
     e.preventDefault();
     if (password === ADMIN_PASSWORD) {
       setAuthenticated(true);
+      setAuthToken(password);
       setAuthError('');
     } else {
       setAuthError('Senha incorreta.');
@@ -42,6 +44,9 @@ export default function AdminLeadsPage() {
       const params = new URLSearchParams();
       if (statusFilter !== 'all') {
         params.set('status', statusFilter);
+      }
+      if (authToken) {
+        params.set('token', authToken);
       }
 
       const response = await fetch(`/api/leads?${params.toString()}`);
@@ -58,7 +63,7 @@ export default function AdminLeadsPage() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  }, [statusFilter, authToken]);
 
   useEffect(() => {
     if (authenticated) {
@@ -115,7 +120,10 @@ export default function AdminLeadsPage() {
     try {
       const response = await fetch('/api/leads', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        },
         body: JSON.stringify({ id: leadId, status: newStatus }),
       });
       if (!response.ok) {

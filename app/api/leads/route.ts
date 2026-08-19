@@ -2,6 +2,22 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { getResend } from '@/lib/resend';
 
+// Shared auth for admin-only routes (GET list + PATCH status).
+// Token via ?token= query param or Authorization: Bearer header.
+// Same fallback chain as app/admin/leads/page.tsx.
+function isAuthorized(request: NextRequest): boolean {
+  const adminPassword =
+    process.env.ADMIN_PASSWORD ||
+    process.env.NEXT_PUBLIC_ADMIN_PASSWORD ||
+    'admin123';
+  const url = new URL(request.url);
+  const token = url.searchParams.get('token');
+  const authHeader = request.headers.get('authorization');
+  const provided =
+    token || (authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null);
+  return !!provided && provided === adminPassword;
+}
+
 // POST - Create a new lead
 export async function POST(request: NextRequest) {
   try {
@@ -127,6 +143,9 @@ export async function POST(request: NextRequest) {
 
 // GET - List leads (admin only)
 export async function GET(request: NextRequest) {
+  if (!isAuthorized(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const supabaseAdmin = getSupabaseAdmin();
     if (!supabaseAdmin) {
@@ -171,8 +190,11 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// PATCH - Update lead status
+// PATCH - Update lead status (admin only)
 export async function PATCH(request: NextRequest) {
+  if (!isAuthorized(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const supabaseAdmin = getSupabaseAdmin();
     if (!supabaseAdmin) {
