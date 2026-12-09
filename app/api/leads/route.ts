@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
     const leadId = data?.id ?? null;
     const resend = getResend();
     if (resend && leadId) {
-      const notifyEmail = process.env.LEAD_NOTIFY_EMAIL || process.env.RESEND_FROM_EMAIL?.replace(/^.*<([^>]+)>.*$/, '$1') || 'vitor@consistencylabs.com';
+      const notifyEmail = process.env.LEAD_NOTIFY_EMAIL || process.env.RESEND_FROM_EMAIL?.replace(/^.*<([^>]+)>.*$/, '$1') || 'contato@consistencylabs.dev';
       const fromEmail = process.env.RESEND_FROM_EMAIL || 'Calcula Seguro <noreply@calculaseguro.com.br>';
       resend.emails.send({
         from: fromEmail,
